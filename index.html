@@ -5,22 +5,28 @@
   <title>Download ultima versione</title>
   <script>
     async function scaricaUltimaRelease() {
-      const repo = "Br1-music/br1-aether";
+      // Sostituisci con i tuoi dati esatti (es. "mario-rossi/mia-app")
+      const repo = "Br1-music/br1-aether"; 
+      const stato = document.getElementById("stato");
+
       try {
         const response = await fetch(`https://github.com{repo}/releases/latest`);
-        const data = await response.json();
         
-        // Cerca il file con l'estensione della tua app (es. .apk, .exe, .zip)
-        // Se hai un solo file per release, puoi lasciare anche solo data.assets[0]
+        if (!response.ok) {
+          throw new Error(`Errore GitHub (${response.status}): verifica che il repo sia pubblico e che l'ultima release non sia una Pre-release.`);
+        }
+
+        const data = await response.json();
         const asset = data.assets.find(file => file.name.endsWith(".apk")) || data.assets[0];
         
         if (asset && asset.browser_download_url) {
+          stato.innerText = "Download avviato: " + asset.name;
           window.location.replace(asset.browser_download_url);
         } else {
-          document.getElementById("stato").innerText = "Nessun file trovato nell'ultima release.";
+          stato.innerText = "Nessun file trovato dentro l'ultima release.";
         }
       } catch (error) {
-        document.getElementById("stato").innerText = "Errore nel recupero dell'ultima versione.";
+        stato.innerText = error.message;
       }
     }
     window.onload = scaricaUltimaRelease;
